@@ -46,4 +46,67 @@
         />
 
     </fieldset>
+
+    <fieldset name="review_request" label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_FIELDSET">
+        <field
+                name="review_request_enable"
+                type="radio"
+                label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_ENABLE"
+                layout="joomla.form.field.radio.switcher"
+                default="0"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+
+        <field
+                name="review_request_rules"
+                type="subform"
+                label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_RULES"
+                description="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_RULES_DESC"
+                multiple="true"
+                layout="joomla.form.field.subform.repeatable-table"
+                icon="list"
+                showon="review_request_enable:1"
+        >
+            <form>
+                <field
+                        name="statuses"
+                        type="statuses"
+                        addfieldprefix="Joomla\Component\RadicalMart\Administrator\Field"
+                        label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_RULES_STATUSES"
+                        multiple="true"
+                        layout="joomla.form.field.list-fancy-select"
+                />
+
+                <field
+                        name="days_delay"
+                        type="number"
+                        label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_RULES_DAYS"
+                        default="7"
+                        min="0"
+                        size="5"
+                />
+            </form>
+        </field>
+
+        <field
+                name="review_request_sender_email"
+                type="text"
+                label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_SENDER_EMAIL"
+                description="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_SENDER_EMAIL_DESC"
+                default=""
+                size="30"
+                showon="review_request_enable:1"
+        />
+
+        <field
+                name="review_request_sender_name"
+                type="text"
+                label="PLG_RADICALREVIEWS_RADICALMART_PARAM_REVIEW_REQUEST_SENDER_NAME"
+                default=""
+                size="30"
+                showon="review_request_enable:1"
+        />
+    </fieldset>
 </form>

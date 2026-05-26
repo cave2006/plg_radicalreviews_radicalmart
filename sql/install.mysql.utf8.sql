@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS `#__radicalreviews_review_requests` (
+    `id` INT(11) UNSIGNED AUTO_INCREMENT NOT NULL,
+    `order_id` INT(11) NOT NULL DEFAULT 0,
+    `product_id` INT(11) NOT NULL DEFAULT 0,
+    `product_name` VARCHAR(255) NOT NULL DEFAULT '',
+    `user_email` VARCHAR(100) NOT NULL DEFAULT '',
+    `user_name` VARCHAR(255) NOT NULL DEFAULT '',
+    `status_id` INT(11) NOT NULL DEFAULT 0,
+    `token` VARCHAR(64) NOT NULL DEFAULT '',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `scheduled_at` DATETIME NOT NULL,
+    `sent_at` DATETIME NULL DEFAULT NULL,
+    `fulfilled_at` DATETIME NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `idx_token` (`token`),
+    KEY `idx_order` (`order_id`),
+    KEY `idx_product` (`product_id`, `user_email`),
+    KEY `idx_send` (`scheduled_at`, `sent_at`),
+    KEY `idx_fulfilled` (`fulfilled_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

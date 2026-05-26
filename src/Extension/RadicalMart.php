@@ -11,6 +11,7 @@
 namespace Joomla\Plugin\RadicalReviews\RadicalMart\Extension;
 
 use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Component\RadicalReviews\Administrator\Traits\PluginTrait;
 use Joomla\Component\RadicalReviews\Site\Helper\ReviewsHelper;
@@ -18,6 +19,7 @@ use Joomla\Event\DispatcherInterface;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Plugin\RadicalReviews\RadicalMart\Helper\RadicalMartHelper;
+use Joomla\Plugin\RadicalReviews\RadicalMart\Helper\ReviewMailHelper;
 use Joomla\Registry\Registry;
 
 class RadicalMart extends CMSPlugin implements SubscriberInterface
@@ -82,13 +84,15 @@ class RadicalMart extends CMSPlugin implements SubscriberInterface
 	public static function getSubscribedEvents(): array
 	{
 		return [
-			'onRadicalReviewsConfigForm'      => 'onRadicalReviewsConfigForm',
-			'onRadicalReviewsGetObject'       => 'onRadicalReviewsGetObject',
-			'onRadicalReviewsGetContexts'     => 'onRadicalReviewsGetContexts',
-			'onContentAfterTitle'             => 'onContentAfterTitle',
-			'onContentBeforeDisplay'          => 'onContentBeforeDisplay',
-			'onContentAfterDisplay'           => 'onContentAfterDisplay',
-			'onRadicalReviewsGetReviewsGroup' => 'onRadicalReviewsGetReviewsGroup'
+			'onRadicalReviewsConfigForm'        => 'onRadicalReviewsConfigForm',
+			'onRadicalReviewsGetObject'         => 'onRadicalReviewsGetObject',
+			'onRadicalReviewsGetContexts'       => 'onRadicalReviewsGetContexts',
+			'onContentAfterTitle'               => 'onContentAfterTitle',
+			'onContentBeforeDisplay'            => 'onContentBeforeDisplay',
+			'onContentAfterDisplay'             => 'onContentAfterDisplay',
+			'onRadicalReviewsGetReviewsGroup'   => 'onRadicalReviewsGetReviewsGroup',
+			'onRadicalReviewsCheckPurchased'    => 'onRadicalReviewsCheckPurchased',
+			'onRadicalReviewsAfterSave'         => 'onRadicalReviewsAfterSave',
 		];
 	}
 
@@ -248,5 +252,55 @@ class RadicalMart extends CMSPlugin implements SubscriberInterface
 		}
 
 		return false;
+	}
+
+	/**
+	 * Check if user has purchased the item.
+	 *
+	 * @param   Event  $event  The event.
+	 *
+	 * @since   __DEPLOY_VERSION__
+	 */
+	public function onRadicalReviewsCheckPurchased(Event $event)
+	{
+		$item_id = $event->getArgument('item_id');
+		$context = $event->getArgument('context');
+
+		if (strpos($context, 'radicalmart') === false)
+		{
+			return;
+		}
+
+		$user  = $this->app->getIdentity();
+		$db    = Factory::getContainer()->get('DatabaseDriver');
+
+		$query = $db->getQuery(true)
+			->select('COUNT(*)')
+			->from($db->quoteName('#__radicalmart_orders', 'o'))
+			->where($db->quoteName('o.created_by') . ' = ' . (int) $user->id)
+			->where($db->quoteName('o.state') . ' >= 0')
+			->where('JSON_SEARCH(o.products, \'one\', ' . $db->quote((string) $item_id) . ') IS NOT NULL');
+
+		$count = (int) $db->setQuery($query)->loadResult();
+
+		$event->setArgument('result', $count > 0);
+	}
+
+	/**
+	 * Fulfill review requests after a review is saved.
+	 *
+	 * @param   object  $review  The saved review
+	 * @param   array   $data    The review form data
+	 *
+	 * @since   __DEPLOY_VERSION__
+	 */
+	public function onRadicalReviewsAfterSave($review, $data)
+	{
+		if (empty($data['email']) || empty($data['item_id']))
+		{
+			return;
+		}
+
+		ReviewMailHelper::fulfillByReview($data['email'], (int) $data['item_id']);
 	}
 }

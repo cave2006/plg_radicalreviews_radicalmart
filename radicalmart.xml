@@ -21,6 +21,20 @@
 	<namespace path="src">Joomla\Plugin\RadicalReviews\RadicalMart</namespace>
 	<scriptfile>script.php</scriptfile>
 
+	<!-- Install SQL -->
+	<install>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+		</sql>
+	</install>
+
+	<!-- Uninstall SQL -->
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+
 	<!-- Plugin languages -->
 	<languages folder="language">
 		<language tag="en-GB">en-GB/plg_radicalreviews_radicalmart.ini</language>
@@ -39,5 +53,6 @@
 	<!-- Plugin layouts -->
 	<layouts destination="plugins/radicalreviews/radicalmart" folder="layouts">
 		<folder>product</folder>
+		<folder>email</folder>
 	</layouts>
 </extension>
